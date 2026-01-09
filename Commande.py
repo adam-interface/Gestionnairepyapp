@@ -1,6 +1,7 @@
+from Excepetions import(ProductExistError,NegatifValuesError,ProductTypeError)
+from functools import reduce 
 from Produit import Produit
 
-from functools import reduce 
 class Commande:
     
     
@@ -20,60 +21,57 @@ class Commande:
     
     @property
     def Products(self):
-        return self._Products
+        return self.__Products
     @property
     def status(self):
         return self.__status   
-    @status.setter
-    def status(self,status):
-      self.__status=status
-     
+    
+    def changer_status(self,status):
         
+        if status == "En cours":
+         self.__status = status
+        elif status == "Livree":
+          self.__status = status
+ 
  # Une method pour ajout un produit dans un command
-    def Ajout_Produit(self,Produit,Quantite):
-        
+    def Ajout_Produit(self,produit,Quantite):
+        if not isinstance(produit,Produit) :
+            
+             # lancer une exception  si le type est deffirent de Produit 
+            
+            raise ProductTypeError("c'est non de type Produit")
+                
         if (Quantite<=0):
-            print("la quantit dois etre superieur a 0")
-        
-        else :
             
-          if (Produit in self.__Products):
+            # lancer une exception  si la qauntite est negatif 
             
-            print("le produit deja existe ,augmanter la quantite ")
-            self.__Products[Produit]+=Quantite
+            raise NegatifValuesError(f"quantite doit etre positif dans la produit : {produit} ")
             
-          else:
+        if (produit in self.__Products):
             
-            self.__Products[Produit]=Quantite
- # Une method pour calculer le total
+             # lancer une exception  si le Produit est deja exist 
+            
+           raise ProductExistError(F"Le produit {produit.nom} deja exist dans la Command d'ID: {self.__ID}")
+            
+            
+        else:
+            
+            self.__Products[produit]=Quantite
+            
+ # Une method pour calculer le total 
  
     def calculer_total(self):
         
-        preier_Total=map(lambda element:element[0].Prix*element[1],self.__Products.items())
+        premier_Total=map(lambda element:element[0].Prix*element[1],self.Products.items())
         
-        Total=reduce(lambda sum,a:sum+a,preier_Total,0)
+        Total=reduce(lambda sum,a:sum+a,premier_Total,0)
         
         return Total
-      
        
     def __str__(self):
         
-       return f"ID :{self.ID}, products:  {self.__Products}, Total : {self.calculer_total()}"
+       return f"ID :{self.ID}, produits:  {self.__Products}, Total : {self.calculer_total()} DH"
      
     def __repr__(self):
         
-      return  f"Command({self.ID},{self.__Products,},{self.calculer_total()})"    
-  
-  
-  
-P1 =Produit(1,"remote",30)
-P2=Produit(2,"TV",4000)
-
-C=Commande(1)
-C.Ajout_Produit(P1,4)
-C.Ajout_Produit(P2,5)
-TotaleCommand=C.calculer_total()
-C.status="Livree"
-print(C)
-print(C.__repr__())
-print(C.status)
+      return  f"Commande ({self.ID},{self.__Products},{self.calculer_total()})"    
