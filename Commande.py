@@ -3,7 +3,9 @@ from functools import reduce
 from Produit import Produit
 
 class Commande:
-    
+    """
+    Products is a dict --->{Produit :qte}
+    """
     
     def __init__(self,ID):
           
